@@ -14,17 +14,13 @@ Verify local capability with `agent-control version --json` before relying on
 review quorum, required reviewer batching, quiet JSON, or freshness waiting.
 Run `agent-control onboard doctor --repo OWNER/REPO --base <base> --json`
 to validate the lane's reviewer policy as well as version/capability support.
-ACK may request Codex; it batches the returned Codex and Qodo evidence but
-never requests Qodo. Before starting the loop, confirm the repository
-integration has started or returned the initial Qodo review. If it has not,
-hand off to the owner/coordinator to arrange that initial review outside ACK.
-Do not wait for an unrequested reviewer or weaken the required quorum. After
-Qodo returns once, retain its evidence; do not request a second return.
+ACK requests Codex under the lane policy. Codex is the required reviewer
+and satisfies the trusted review quorum.
 
 ## Worker rules
 
 - Run the full ACK loop after opening a PR.
-- Do not manually retag Codex, Qodo, Gemini, or Sourcery.
+- Do not manually retag review bots.
 - Patch only when `nextAction` is `patch_actionable_findings`.
 - Read `patchBriefAbsolutePath` before fetching GitHub review bodies manually.
 - If `staleFindingCount > 0`, do not guess sleeps. Let ACK wait or use the

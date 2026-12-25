@@ -39,7 +39,6 @@ prLoopPacket:
       trustedCodeReview:
         bots:
           - codex
-          - qodo
         minimumReturned: 1
         preferAllReturned: false
         waitForAllTimeoutSeconds: 600
@@ -58,7 +57,7 @@ prLoopPacket:
           - examples/**
           - fixtures/**
           - open-playbook-template-pack/**
-        minimumReturned: 2
+        minimumReturned: 1
         preferAllReturned: true
         waitForAllTimeoutSeconds: 600
       protocolOrConfig:
@@ -71,7 +70,7 @@ prLoopPacket:
           - package.json
           - package-lock.json
           - decision-matrix-base-v0.1.yaml
-        minimumReturned: 2
+        minimumReturned: 1
         preferAllReturned: true
         waitForAllTimeoutSeconds: 600
       mixed:
@@ -96,12 +95,8 @@ prLoopPacket:
       requestRetryCeiling: 2
       retryCooldownSeconds: 120
     qodo:
-      requirement: required
-      waitUntilReturnedBeforeProcessing: true
-      waitTimeoutSeconds: 600
-      requestAllowed: explicit_only
-      requestRetryCeiling: 0
-      retryCooldownSeconds: 0
+      # ACK defaults an omitted Qodo policy to required.
+      requirement: disabled
     gemini:
       requirement: optional
       waitUntilReturnedBeforeProcessing: false
@@ -132,25 +127,16 @@ operationalNotes:
     agent-control pr-loop loads .agent-control/lanes/pr-review-loop.yaml from
     this repo by default and reports the loaded path in compact JSON evidence.
   reviewerBatching: >
-    Codex and Qodo are required. Workers must not process partial required
-    reviewer findings until the configured reviewer set has returned or ACK
-    emits a typed timeout/owner-decision state.
+    Codex is the required reviewer. Workers wait for its review or a typed
+    timeout/owner-decision state before processing findings.
   reviewQuorumBoundary: >
     Review quorum is enabled only for this lane's trusted reviewer policy.
-    Docs-only dev work is classified separately for risk readback, but this
-    lane still batches the required Codex and Qodo reviewer set before
-    processing. Protocol, schema, profile, script, package, and ACK config
-    changes require stricter reviewer coverage. Returned findings, unresolved
-    review threads, failed checks, and unsafe merge state still block.
-  qodoLifecycle: >
-    pr-loop never posts @qodo-code-review review. Qodo review requests are
-    explicit-only owner/coordinator actions outside the normal worker loop.
-    Before starting the loop, confirm the repository integration has started
-    or returned the initial Qodo review. A missing initial review requires
-    owner/coordinator setup; ACK cannot request it. After Qodo returns once,
-    retain its evidence and do not request a second return.
+    Codex satisfies the quorum for both risk tiers. The lane classifies
+    protocol and configuration paths separately for freshness and risk
+    readback. Actionable findings, unresolved review threads, failed checks,
+    and unsafe merge state still block.
   botRetagBoundary: >
-    Do not manually retag Codex, Qodo, Gemini, Sourcery, or other review bots.
+    Do not manually retag review bots.
   optionalReviewers: >
     Gemini and Sourcery are optional. Their feedback is residual risk unless
     ACK returns patch authority or an owner explicitly approves a

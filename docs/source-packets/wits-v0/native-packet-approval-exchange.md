@@ -136,3 +136,33 @@ before/after readbacks, the durable consumption identity, both contenders'
 results, and separate observations for admission, start, jobs, outbox and
 UA effects. Use a fixed no-effect local target. Keep real execution and
 UA mutations at zero.
+
+## Native boundary finding
+
+After [PR #79](https://github.com/joefeser/hacp/pull/79) landed in dev
+at `b3466ecacf3be3f583e88d98716c6b258ecc2751`, WITS checked whether
+the existing native continuation gate could supply the missing lifecycle.
+At the WITS source pin above, the gate requires a WITS-derived v0.3
+review-finding proposal and its exact action; that authority is not for the
+UA pre-execution `review_upgrade_plan` request. The existing ACK and case
+approval action checks accepted their own actions and refused the UA
+action. The Product Decision contract also refused setting
+`executionAuthorized: true`. None of those paths supplies the missing
+approval record. UA confirmed the existing producer exports suffice.
+
+The WITS boundary receipt has SHA-256
+`f028467c7f6ea5b9ce9437a32c1838a3511649495df24213dd3f38ead94b2ef0`.
+HACP verified that hash and the seven readback hashes and reproduced the
+receipt's CLI outcomes. With no fixture status, the retained readback
+returned `APPROVAL_STATUS_UNVERIFIED`. Waiting, request replacement,
+manifest change, missing human act, authority withdrawal, and approval
+expiry each returned their distinct ineligible diagnostic. These were
+offline replays. No reservation, competing claim, admission or start was
+attempted.
+
+The remaining WITS design decision is whether to introduce a distinct
+pre-execution approval record for the exact current UA proposal. Its
+authenticated act and authority must be independently observable, and it
+may reuse the continuation gate's transactional checks without reusing
+that gate's review-finding authority. Until that record and its one-use
+lifecycle are verified, #73 stays open.

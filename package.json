@@ -10,6 +10,7 @@
     "hacp:v03-external": "node scripts/validate-external-bundle.mjs",
     "hacp:issue-52": "node --test scripts/no-decision-stop.test.mjs",
     "hacp:v04-stop-draft": "node --test scripts/validate-v04-stop.test.mjs",
+    "hacp:v04-stop-interworking": "node --test scripts/v04-stop-interworking.test.mjs",
     "hacp:packet-assembly-attestation": "node scripts/validate-packet-assembly-attestation.mjs --check && node --test scripts/validate-packet-assembly-attestation.test.mjs"
   },
   "dependencies": {

@@ -40,6 +40,12 @@ for automatic conversion.
 
 Run `npm run hacp:v04-stop-draft` for both branches and the negative controls.
 The separate `npm run hacp:issue-52` probe exercises waiting, refusal,
-admission and result acceptance. Producer and consumer interworking remains
-to be demonstrated. The draft does not define a new approval request or a
-report acceptance record.
+admission and result acceptance.
+
+Run `npm run hacp:v04-stop-interworking` with Node.js and `python3` to
+exercise the synthetic wire exchange. The Python example emits a stop on
+stdout, including its own digest. The Node consumer parses those bytes and
+validates the record against the original attempt input. The emitter uses
+only Python's standard library and a restricted canonical JSON subset.
+The example accepts synthetic refusal facts as inputs. WITS and Who-Decides
+still need to demonstrate exchange from their native attempt records.

@@ -1,8 +1,9 @@
 # Native packet approval exchange
 
-Status: native UA-to-WITS proposal binding and HACP replay verified locally.
-[HACP #73](https://github.com/joefeser/hacp/issues/73) remains open for
-native pre-execution approval and authoritative lifecycle evidence.
+Status: native UA-to-WITS proposal binding and bounded one-use lifecycle
+evidence verified locally. [HACP #73](https://github.com/joefeser/hacp/issues/73)
+remains open. The original binding replay and native follow-up are recorded
+separately below.
 Both repos use HACP dev `3ba84455b3fe243fcba7fc6aa1ada4d8b92e592a`
 as the wire contract and verifier baseline.
 
@@ -131,7 +132,7 @@ evidence of current status after another attempt claims the approval.
 
 The first three cases are synthetic verifier regressions in
 `scripts/validate-v04-packet-approval.test.mjs`. The native cases above
-are evidence requirements, not executed tests. Return separately sourced
+were specified before the native follow-up. See its results below. Return separately sourced
 before/after readbacks, the durable consumption identity, both contenders'
 results, and separate observations for admission, start, jobs, outbox and
 UA effects. Use a fixed no-effect local target. Keep real execution and
@@ -165,4 +166,45 @@ pre-execution approval record for the exact current UA proposal. Its
 authenticated act and authority must be independently observable, and it
 may reuse the continuation gate's transactional checks without reusing
 that gate's review-finding authority. Until that record and its one-use
-lifecycle are verified, #73 stays open.
+lifecycle are verified, #73 stays open. This finding describes the
+prior WITS pin, before the implementation below.
+
+## Native lifecycle follow-up
+
+WITS `91fab98d13ba5f329307bfa95c412a317e989c40` introduced a separate
+pre-execution approval for the exact UA `review_upgrade_plan` request.
+The qualification uses UA `1ba7a3bf8d152c4a058f60d72ddefb202b065956`
+and HACP `b3466ecacf3be3f583e88d98716c6b258ecc2751`. HACP checked 54
+artifact hashes, the pinned WITS and HACP source hashes, and the six
+native UA input files against the original UA exports byte for byte.
+The native receipt SHA-256 is
+`e8938f66c1b114298afdfe72a88b9ca69c691e38c8c2f5e6687393cfa75d3ced`.
+The archive inventory SHA-256 is
+`1ee53cc51e8faa61e9c807db7f3f96de9c8b7972cbad7212b67794958d34e1a7`.
+
+HACP matched each of the nine wire inputs to its native export and
+replayed it independently with the CLI above:
+
+| State or change | Before | After |
+| --- | --- | --- |
+| Waiting | `AWAITING_DECISION` | Not applicable |
+| Revoke exact approval | `APPROVAL_ELIGIBLE` | `APPROVAL_REVOKED` |
+| Race two attempts on the same fresh approval | `APPROVAL_ELIGIBLE` | `APPROVAL_CONSUMED` |
+| Reissue request | `APPROVAL_ELIGIBLE` | `REQUEST_NOT_CURRENT` |
+| Reach approval expiry | `APPROVAL_ELIGIBLE` | `APPROVAL_EXPIRED` |
+
+The pinned WITS integration held the case row lock and observed two
+distinct PostgreSQL backends waiting before releasing it. Its native
+receipt records one `ADMITTED_NO_EFFECT` and one `APPROVAL_CONSUMED`.
+The durable count moved from zero to one, and the independent post-race
+readback names the same winning receipt and exact request and decision.
+A sequential new attempt returned `APPROVAL_CONSUMED`; repeating the
+winner recovered the same historical receipt. The revoked attempt
+returned `APPROVAL_REVOKED`, left the durable count unchanged, and had
+no receipt. Starts, jobs, outbox writes, and provider calls stayed zero.
+
+HACP independently verified the exported evidence; it did not rerun the
+WITS database integration. The result is bounded to the synthetic
+operator and local no-effect admission. It does not establish authority
+to apply an upgrade or run a worker, and it does not address malformed
+presented artifacts.

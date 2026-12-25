@@ -1,6 +1,7 @@
 # Pre-execution approval of a proposed packet
 
-Status: v0.3 gap reproduced. Candidate request shape proposed for review.
+Status: v0.3 gap reproduced. v0.4 request and decision drafts are ready for
+consumer review.
 Source: [HACP #73](https://github.com/joefeser/hacp/issues/73).
 
 UA can export a proposed v0.3 candidate task packet before WITS has ever
@@ -72,3 +73,30 @@ Open contract decisions: exact request and decision shapes and digest
 domains, the profile boundary for structured action bindings, and the
 trusted readback interface used by WITS and UA. These cases and the proposal
 do not establish that the new encoding works across implementations yet.
+
+## Draft and fixtures
+
+The closed `packet_approval_request` and `packet_approval_decision` schemas
+live under `schemas/v0.4-candidate/`. Each uses a distinct proposed digest
+domain of the form `io.hacp.packet-approval-<kind>.v0.4-candidate`.
+Compute SHA-256 over the RFC 8785 serialization of `{domain, record}`
+with the top-level digest omitted from the record. The nested packet and
+request references retain their digests. Request ID and digest together
+identify the exact request revision. The proposed action currently uses a
+profile-owned operation identifier and string-valued parameters.
+
+The example verifier uses fixed UTC millisecond timestamps and half-open
+validity windows. A decision must occur during the request window. Approval
+has a separate expiry and an independently observed unused, revoked, or
+consumed state for the exact decision. The synthetic human-act readback
+binds the actor and authentication event to the full decision digest.
+The consumer is responsible for trusted provenance of those observations.
+The verifier only returns eligibility. Atomic consumption and start
+remain downstream concerns.
+
+Run `node --test scripts/validate-v04-packet-approval.test.mjs` with the
+committed JSON examples. B1–B5 compare approval, waiting, rejection,
+deferral, and clarification. C1–C10 isolate changed packet, reissued
+request, unsupported profile, changed operation parameters, actor and
+decision-evidence substitutions, revocation, prior consumption, approval
+expiry, and a response at the request deadline.

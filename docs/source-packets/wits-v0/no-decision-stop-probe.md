@@ -1,0 +1,87 @@
+# No-decision stop probe
+
+Status: reproduced against the v0.3 candidate package. Future record shape
+proposed for owner decision.
+
+[Issue #52](https://github.com/joefeser/hacp/issues/52) asks how to identify a
+refused continuation when no decision was presented for that attempt. The v0.3
+candidate stop schema requires `decisionId`, and its pre-start stop bundle
+requires the corresponding authority-basis record. An earlier approval belongs
+to the work it authorized. Its ID cannot stand in for the missing successor
+decision. A pending request describes waiting. A stop describes a particular
+attempt that was refused.
+
+[Public feedback](https://github.com/joefeser/hacp/issues/52#issuecomment-5862034079)
+distinguishes tool success from human acceptance. The WITS proposal uses that
+distinction to test result acceptance and successor admission independently.
+The synthetic model starts at the report from previously approved work. The
+existing candidate fixtures supply the separate schema and bundle controls.
+
+Run `npm ci` and `npm run hacp:issue-52`. The probe uses
+[no-decision-stop.test.mjs](../../../scripts/no-decision-stop.test.mjs) and
+the existing v0.3 validator from this checkout.
+
+| Case | Trigger or closest control | Expected and observed |
+| --- | --- | --- |
+| 52-A0 | A1 without a successor attempt | Waiting. No stop, admission, or mock dispatch. |
+| 52-A1 | Successful report, acceptance pending, no successor approval | Pending. The attempted continuation stops. Zero admissions and mock dispatches. |
+| 52-A2 | A1 with acceptance of the exact report revision | Accepted. The attempt still stops with zero admissions and mock dispatches. |
+| 52-B1 | Accepted report and fixed successor, with no successor approval | `MISSING_AUTHORITY`. Zero admissions and mock dispatches. |
+| 52-B2 | B1 with current, authenticated approval of the exact successor | One admission and one mock dispatch. |
+| 52-B3 | B2 with approval for a different successor revision | `MISSING_AUTHORITY`. Zero admissions and mock dispatches. |
+| 52-C1 | Existing candidate stop and its real fixture decision reference | Schema and pre-start bundle checks pass. |
+| 52-C2 | C1 with `decisionId` removed and the record digest recalculated | Schema validation fails on the required property. |
+| 52-C3 | C1 with the referenced decision omitted from bundle input | Bundle semantics report `MISSING_REQUIRED_RECORD`. |
+
+A0/A1 distinguish waiting from a refused attempt. A1/A2 rule out using
+result acceptance as permission to continue. B1/B2
+isolate the missing authority for the next action. B3 rules out carrying
+approval across successor revisions. C2/C3 distinguish the wire shape from
+the need for a real antecedent. A wrong admission result could allow work
+beyond the actual human decision, while invented IDs would obscure the refusal
+in audit records.
+
+The mock records calls in memory. Its authentication and currency inputs are
+synthetic facts and it has no real executor, durable ledger, or external
+effects. The observed mock call count is separate evidence from the stop
+assertion. The probe establishes neither runtime enforcement by either
+implementation nor the wire encoding for this case.
+
+## Candidate decision
+
+Two representations remain open.
+
+- A versioned stop record with a closed decision-basis union. The absent
+  branch carries no decision identifier. The present branch binds the actual
+  authority-basis record. This fits if both branches have the same lifecycle
+  and consumers.
+- A distinct versioned stop record for attempts without a decision. This fits
+  if those attempts have different routing, response, or discovery rules.
+
+Before choosing, trace the two branches through producer, verifier, audit
+consumer, and any subsequent human response. Specify the attempt identity,
+including the exact proposed packet revision, and how a consumer distinguishes
+a missing decision from a presented but insufficient one. Specify the new
+schema identity, digest preimage and domain, reader routing, and whether
+migration is possible. Keep v0.3 readable under its original schema and digest.
+Only translate historical records when the original evidence supports every
+claim in the new representation.
+
+The next test after the shape decision should distinguish waiting from a
+refused attempt, reject a fabricated or substituted decision basis, and check
+that neither a stop nor a result acceptance enables admission. Independent
+producer evidence can then show the same case crossing the proposed wire
+contract. [#73](https://github.com/joefeser/hacp/issues/73) tracks approval
+requests for proposed packets. Binding acceptance to the exact report remains
+separate follow-up work. [#71](https://github.com/joefeser/hacp/issues/71)
+tracks restart posture as a companion profile. The bidirectional full-release
+gate remains tracked under [#47](https://github.com/joefeser/hacp/issues/47).
+
+## Verification
+
+Baseline: `038fad8890218466534fc67fdbff0340edb8985f`. Local Node.js
+24.22.1 with dependencies from `npm ci`. The standalone probe passed
+6 tests. The v0.3 candidate suite passed 43 tests spanning 3 valid bundles,
+22 negative cases, and the external bundle checks. The CLI bridge check
+passed for 8 files. The next verification gap is a real producer and
+consumer exchanging a no-decision stop under the agreed candidate encoding.

@@ -97,3 +97,29 @@ attempt used the patch from the baseline above with SHA-256
 `17014db02fdcd5a6974e5a526f8bdc0bad6af81eb80ac244571705f8b0e13144`.
 It reached its 85-second deadline without a complete review. The CLI
 reported that plan mode had no effect with slash expansion disabled.
+The timed-out review is incomplete. It supplies no verdict on the draft.
+
+The second run used the same pinned patch and requested Gemini Carbon High
+in a fresh sandboxed session with inline evidence, a 1,800-second deadline
+and no plan-mode flag. The prompt requests zero tool use. The startup event
+reports `gemini-4-carbon-high` and `request-review` permissions. The
+CLI returned `SUCCESS` after 615.924 seconds and one turn. The event log
+contains user input and agent response steps with zero recorded tool calls.
+This was an inline review with no reviewer test execution. Usage was
+77,124 total tokens as reported by the CLI. The first attempt remains
+incomplete and has no reviewer verdict.
+
+### Carbon review disposition
+
+| Case | Trigger and closest control | Result and next check |
+| --- | --- | --- |
+| 52-R1 | Pass null attempt readback instead of the populated context used by the absent-basis control. | Reproduced locally with the existing example verifier: null throws a `TypeError`. A verifier should return a missing-readback diagnostic. Test both null and omitted readback. |
+| 52-R2 | Compile with Ajv 2020 defaults under `strict: true` instead of the draft verifier's explicit `strictTypes: false`. | Reproduced locally: compilation rejects the missing object type on the conditional decision basis. Correct the subschema types and compile under strict defaults. |
+| 52-R3 | An adapter converts missing decision data to null. Compare with a recorded observation of no decision. | Review finding. The current API interprets null as observed absence. Test an explicit readback discriminator against missing, malformed and contradictory readback. |
+| 52-R4 | Supply a malformed or wrong-kind authority artifact instead of the intact presented decision. | The current two branches cover observed absence and a schema-valid decision reference. Define a separate treatment for an unusable presented artifact before claiming coverage of that refusal. Unavailable readback is a distinct case. |
+| 52-R5 | Hold the record reference constant and change the antecedent body without recalculating its digest. Compare with the intact antecedent. | Coverage gap. Add a direct check of digest recomputation, a present basis with a non-`MISSING_AUTHORITY` reason, and a pinned digest vector. |
+
+Reader routing, migration of old records and a possible response to a v0.4
+stop still need design and interworking evidence. The v0.3 profile reference
+is intentional for this draft. Carbon's report does not demonstrate
+authenticated attempt readback, actual non-execution, or policy sufficiency.

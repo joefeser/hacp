@@ -3,7 +3,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { digestEnvelope, digestRecord, loadValidators, schemaDiagnostics } from './compute-vectors.mjs';
 
 const readSchema = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
-const ajv = new Ajv2020({ strict: true, strictTypes: false });
+const ajv = new Ajv2020({ strict: true });
 ajv.addSchema(await readSchema('../schemas/v0.3-candidate/common-defs.schema.json'));
 const validateShape = ajv.compile(await readSchema('../schemas/v0.4-candidate/stop-response.schema.json'));
 const antecedentValidators = await loadValidators();
@@ -29,18 +29,29 @@ function matches(ref, record, kind, idField) {
 
 // The caller supplies antecedents for this particular attempted invocation.
 // Validation checks custody and consistency of the assertion.
-export function validateStop(record, context = {}) {
+export function validateStop(record, context) {
   if (!validateShape(record)) return ['STOP_SHAPE_INVALID'];
-  const { packet, presentedDecision, successorInvocationId } = context;
   const diagnostics = [];
   if (!equalDigest(record.digest, stopDigest(record))) diagnostics.push('STOP_DIGEST_MISMATCH');
+  if (!context || typeof context !== 'object' || Array.isArray(context)) {
+    return [...diagnostics, 'STOP_READBACK_UNAVAILABLE'];
+  }
+  const { packet, decisionReadback, successorInvocationId } = context;
   if (record.successorInvocationId !== successorInvocationId) diagnostics.push('STOP_ATTEMPT_MISMATCH');
   if (!matches(record.packet, packet, 'task-packet', 'packetId')) {
     diagnostics.push('STOP_PACKET_MISMATCH');
   }
-  if (record.decisionBasis.kind === 'absent') {
-    if (presentedDecision !== null) diagnostics.push('STOP_DECISION_BASIS_MISMATCH');
-  } else if (!matches(record.decisionBasis.decision, presentedDecision, 'human-decision', 'decisionId')) {
+  const readbackKind = decisionReadback && Object.hasOwn(decisionReadback, 'kind')
+    ? decisionReadback.kind : undefined;
+  const observedAbsence = readbackKind === 'absent' && Object.keys(decisionReadback).length === 1;
+  const observedPresence = readbackKind === 'present' && Object.keys(decisionReadback).length === 2
+    && Object.hasOwn(decisionReadback, 'decision') && decisionReadback.decision != null;
+  if (!observedAbsence && !observedPresence) {
+    diagnostics.push('STOP_READBACK_UNAVAILABLE');
+  } else if (record.decisionBasis.kind !== readbackKind
+    || (observedPresence && !matches(
+      record.decisionBasis.decision, decisionReadback.decision, 'human-decision', 'decisionId'
+    ))) {
     diagnostics.push('STOP_DECISION_BASIS_MISMATCH');
   }
   return diagnostics;

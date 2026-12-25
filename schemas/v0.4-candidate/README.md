@@ -14,12 +14,20 @@ invocation and emits no stop.
 In both cases `packet` binds the exact attempted packet by ID and digest.
 `successorInvocationId` identifies the refused attempt. Supply attempt
 readback to the verifier from a source independent of the stop assertion.
-In the example verifier, `presentedDecision: null` represents observed
-absence. An omitted value represents unavailable evidence and fails the check.
+The example verifier takes explicit `decisionReadback` in the attempt
+context: `{ kind: 'absent' }` for observed absence or
+`{ kind: 'present', decision }` for observed presence. Null, omitted or
+structurally invalid readback produces `STOP_READBACK_UNAVAILABLE`.
+Readback that contradicts the stop produces `STOP_DECISION_BASIS_MISMATCH`.
 A supplied decision can be insufficient or refer to the wrong packet. Its
 identity is retained as evidence of what was presented. The verifier checks
 shape, digests and consistency with supplied readback. Authenticity of the
 readback and proof of no execution require separate evidence.
+
+Encoding a refusal after an unusable artifact was presented remains an
+open contract question. An absent basis represents observed absence.
+A present basis requires a reference to a schema-valid decision with a
+matching digest.
 
 The draft uses existing v0.3 task packet and decision references. Readers
 route by schema version and record kind. The stop digest uses SHA-256 over

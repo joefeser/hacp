@@ -17,7 +17,7 @@
     "packet": {
       "allOf": [
         { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/digestRef" },
-        { "properties": { "digest": { "properties": { "digestDomain": { "const": "io.hacp.task-packet.v0.3-candidate" } } } } }
+        { "type": "object", "properties": { "digest": { "type": "object", "properties": { "digestDomain": { "const": "io.hacp.task-packet.v0.3-candidate" } } } } }
       ]
     },
     "decisionBasis": {
@@ -37,7 +37,7 @@
             "decision": {
               "allOf": [
                 { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/digestRef" },
-                { "properties": { "digest": { "properties": { "digestDomain": { "const": "io.hacp.human-decision.v0.3-candidate" } } } } }
+                { "type": "object", "properties": { "digest": { "type": "object", "properties": { "digestDomain": { "const": "io.hacp.human-decision.v0.3-candidate" } } } } }
               ]
             }
           }
@@ -65,7 +65,14 @@
     "boundaryStatement": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/text" }
   },
   "if": {
-    "properties": { "decisionBasis": { "properties": { "kind": { "const": "absent" } } } }
+    "required": ["decisionBasis"],
+    "properties": {
+      "decisionBasis": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": { "kind": { "const": "absent" } }
+      }
+    }
   },
   "then": { "properties": { "stopReason": { "const": "MISSING_AUTHORITY" } } }
 }

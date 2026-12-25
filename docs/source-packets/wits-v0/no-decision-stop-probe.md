@@ -123,3 +123,13 @@ Reader routing, migration of old records and a possible response to a v0.4
 stop still need design and interworking evidence. The v0.3 profile reference
 is intentional for this draft. Carbon's report does not demonstrate
 authenticated attempt readback, actual non-execution, or policy sufficiency.
+
+The follow-up to Carbon's review fixes R1 and R3 with explicit observed
+readback states and separate diagnostics for unavailable and contradictory
+evidence. Converting a missing field to null no longer passes as observed
+absence. R2 compiles under default strict Ajv. R5 adds a present-basis
+stale stop, altered antecedents with their original declared digests,
+packet ID and domain substitutions, and a known-answer digest vector.
+The vector's canonical preimage was independently hashed with `shasum -a 256`.
+R4 remains an open wire-contract question for a presented but unusable
+artifact. The earlier review applies to the pinned pre-fix commit.

@@ -1,6 +1,8 @@
 # Native packet approval exchange
 
-Status: local proof in progress for [HACP #73](https://github.com/joefeser/hacp/issues/73).
+Status: native UA-to-WITS proposal binding and HACP replay verified locally.
+[HACP #73](https://github.com/joefeser/hacp/issues/73) remains open for
+native pre-execution approval and authoritative lifecycle evidence.
 Both repos use HACP dev `3ba84455b3fe243fcba7fc6aa1ada4d8b92e592a`
 as the wire contract and verifier baseline.
 
@@ -19,6 +21,7 @@ bindings. Admission and start require separate native evidence.
 | 73-N4 | Keep packet bytes fixed and change the UA source manifest revision | Old approval cannot cover the new manifest. Check this at the companion binding and proposal-readback boundary. |
 | 73-N5 | Keep request and response intact but supersede the current request | Old pair fails with `REQUEST_NOT_CURRENT`. |
 | 73-N6 | Keep the authenticated act but remove authority for the exact request | Approval fails with `APPROVER_AUTHORITY_UNVERIFIED`. |
+| 73-N7 | Remove only the fixture lifecycle observation from the positive control | Approval fails with `APPROVAL_STATUS_UNVERIFIED`. |
 
 Replay exported inputs with:
 
@@ -57,3 +60,51 @@ The SHA-256 of `proof/hacp73/SHA256SUMS` was
 Reproduce from UA using `python3 -B proof/hacp73/replay.py` and
 `node proof/hacp73/check.mjs ../hacp`. The UA run reported .NET SDK
 10.0.302, Python 3.14.3, and Node 24.22.1.
+
+## WITS consumer and HACP replay
+
+WITS ran the opt-in integration test
+`tests/integration/hacp-v04-packet-approval.integration.test.ts` from
+`d010a1804f814cdb4a1ab882afc4328d0a2210be` against a disposable local
+database. Its `docs/hacp/v04-packet-approval-proof.md` records the replay
+commands. The integration test and typecheck passed. No provider was
+called and the disposable database cluster was removed.
+
+The native card presented the exact UA proposal to a synthetic authenticated
+operator. WITS recorded Product Decision responses, observed revocation of
+the exact-request actor binding, and read back the replacement request.
+Those native decision receipts had `executionAuthorized: false`.
+The portable approval projection, authentication event reference, and
+positive `unused` lifecycle observation are proof adapters, not native
+pre-execution approval records.
+
+HACP matched the exchange inventory and each of its 16 file hashes,
+verified four verifier input files against the pinned source, and compared
+packet, manifest and companion bytes against UA for both A and B. It
+then called the pinned `checkPacketApproval` on the exported records
+independently of WITS's replay script:
+
+| Case | Observed diagnostic | Eligible |
+| --- | --- | --- |
+| 73-N1, pending | `AWAITING_DECISION` | No |
+| 73-N2, with fixture-supplied lifecycle status | `APPROVAL_ELIGIBLE` | Yes, in the fixture only |
+| 73-N3, explicit refusal on the reissued request | `reject` | No |
+| 73-N4, B manifest in proposal readback | `PROPOSAL_MISMATCH` | No |
+| 73-N5, current request replaced | `REQUEST_NOT_CURRENT` | No |
+| 73-N6, exact actor authority withdrawn | `APPROVER_AUTHORITY_UNVERIFIED` | No |
+| 73-N7, fixture lifecycle status omitted | `APPROVAL_STATUS_UNVERIFIED` | No |
+
+For the approval control and its closest comparison, the CLI also
+returned the expected exit codes 0 and 1, respectively. Exchange
+`verification.json` SHA-256:
+`3306f691a48b1e47a31dc6987a7f534c2c7dd4ae25449c7c092545c947cc3b75`.
+`qualification.json` SHA-256:
+`46bed2b420a731e90296a588d5b353d3ce7cf2c62c7f81650141a69831ebf2d1`.
+
+Native continuation authority, accepted admissions, starts, jobs and
+outbox rows all remained zero. The next check is to replace the projection
+and fixture status with a native pre-execution act and authoritative lifecycle
+readback tied to the exact current request, then demonstrate a matching
+approval and a refusal to reuse it after consumption. The current proof did
+not exercise one-use consumption. Malformed presented artifacts are outside
+this exchange.

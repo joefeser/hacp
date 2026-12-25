@@ -9,6 +9,7 @@
     "hacp:v03-candidate": "node scripts/compute-vectors.mjs --check && node --test scripts/compute-vectors.test.mjs scripts/validate-external-bundle.test.mjs",
     "hacp:v03-external": "node scripts/validate-external-bundle.mjs",
     "hacp:issue-52": "node --test scripts/no-decision-stop.test.mjs",
+    "hacp:v04-stop-draft": "node --test scripts/validate-v04-stop.test.mjs",
     "hacp:packet-assembly-attestation": "node scripts/validate-packet-assembly-attestation.mjs --check && node --test scripts/validate-packet-assembly-attestation.test.mjs"
   },
   "dependencies": {

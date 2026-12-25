@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hacp.example/schemas/v0.4-candidate/stop-response.schema.json",
+  "title": "Proposed HACP v0.4 Candidate Stop Response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordKind", "schemaVersion", "stopId", "packet", "decisionBasis",
+    "profileId", "successorInvocationId", "stopReason", "whatDoesNotLineUp",
+    "evidenceRefs", "minimalCorrection", "successorWorkBegan", "digest",
+    "boundaryStatement"
+  ],
+  "properties": {
+    "recordKind": { "const": "hacp.v0_4_candidate.stop_response" },
+    "schemaVersion": { "const": "hacp-0.4-candidate" },
+    "stopId": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier" },
+    "packet": {
+      "allOf": [
+        { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/digestRef" },
+        { "properties": { "digest": { "properties": { "digestDomain": { "const": "io.hacp.task-packet.v0.3-candidate" } } } } }
+      ]
+    },
+    "decisionBasis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": { "kind": { "const": "absent" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "decision"],
+          "properties": {
+            "kind": { "const": "present" },
+            "decision": {
+              "allOf": [
+                { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/digestRef" },
+                { "properties": { "digest": { "properties": { "digestDomain": { "const": "io.hacp.human-decision.v0.3-candidate" } } } } }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "profileId": { "const": "hacp-accountable-continuation-v0.3-candidate" },
+    "successorInvocationId": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier" },
+    "stopReason": { "enum": ["CONTEXT_MISMATCH", "WRONG_TOOL_OR_MODE", "MISSING_AUTHORITY", "SCOPE_CONFLICT", "STALE_PACKET", "UNVERIFIED_ASSUMPTION", "ENVIRONMENT_BLOCKED", "RELIABILITY_LIMIT_REACHED", "HUMAN_DECISION_REQUIRED"] },
+    "whatDoesNotLineUp": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/text" },
+    "evidenceRefs": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/stringSet" },
+    "minimalCorrection": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/text" },
+    "successorWorkBegan": { "const": false },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digestDomain", "value"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "json-rfc8785-jcs" },
+        "digestDomain": { "const": "io.hacp.stop-response.v0.4-candidate" },
+        "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "boundaryStatement": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/text" }
+  },
+  "if": {
+    "properties": { "decisionBasis": { "properties": { "kind": { "const": "absent" } } } }
+  },
+  "then": { "properties": { "stopReason": { "const": "MISSING_AUTHORITY" } } }
+}

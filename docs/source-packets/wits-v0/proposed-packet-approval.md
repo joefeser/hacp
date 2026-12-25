@@ -100,3 +100,29 @@ deferral, and clarification. C1–C10 isolate changed packet, reissued
 request, unsupported profile, changed operation parameters, actor and
 decision-evidence substitutions, revocation, prior consumption, approval
 expiry, and a response at the request deadline.
+
+## Consumer review results
+
+WITS and UA independently reviewed HACP `de7b63d51f878f2b040dbb6a87df339f17dc46e2`
+against the same diff SHA-256
+`40791e387003ccc3063c079d74292764626d5909a87fc462594b5e9d89503167`.
+WITS inspected `be68698b2e380c0b4e50dae9f92698942a781a25` and UA inspected
+`1ba7a3bf8d152c4a058f60d72ddefb202b065956`. Both were source reviews.
+
+| Review case | Closest control and disposition |
+| --- | --- |
+| UA-73-02 / WITS profile binding | Keep the packet fixed and substitute another supported profile. The verifier now requires trusted readback binding the exact packet to both the profile and proposed action. A supported but unbound substitution and unavailable proposal readback fail. |
+| UA-73-04 / WITS authority | Preserve the authenticated act and change only the authority actor. The verifier now also requires separate authority readback for the same actor and exact request digest, which binds operation and scope. The substituted actor fails. |
+| UA-73-05 / WITS reissue | The original replay check paired an old decision with a new request. The follow-up also replays the intact old pair after the owner selects a new request. It fails `REQUEST_NOT_CURRENT`. A fresh approval on the current request passes. |
+| UA-73-06 | Keep the approval valid at the request deadline. A decision made within the original window can remain eligible while the request remains current. A still-pending request expires at that deadline. |
+| UA-73-01/03 | UA's current packet export supplies wave facts and prose gates. A synthetic operation label does not prove a UA execution mapping. Hold the packet fixed and vary the operation or source manifest revision. Native qualification needs a versioned UA companion binding for the action and manifest, plus fresh request evidence when its bound inputs change. |
+| WITS response mapping | Match recorded intent, including approval of an option that declines the proposal, against explicit endorsement of the operation. Preserve recorded denial, scheduled deferral, or explicit clarification according to its source meaning. A generic Product Decision approval or investigation state alone supplies no continuation authority or clarification response. |
+| UA-73-07 / WITS consumption | Two contenders may observe unused approval. The native ledger must enforce a single claim atomically and retain separate start observations. The current code checks a single snapshot and leaves that proof open. |
+
+The request issuer must supply the real validity window. The committed
+fixtures reuse v0.3 packet bytes solely as a schema-compatible antecedent.
+A native proof should start with a genuine pre-attempt packet. The
+synthetic readback objects exercise the consumer interface; neither
+review established a native producer mapping for these new record kinds.
+The follow-up passed 14 draft tests and the 3 v0.3 gap probes under Node
+24.22.1 with the existing lockfile dependencies.

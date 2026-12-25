@@ -46,8 +46,12 @@ export function checkPacketApproval({ packet, request, decision }, readback) {
   }
   if (!isDeepStrictEqual(readback?.supportedProfile, request.profile)) return result('PROFILE_UNSUPPORTED');
   if (!matchesRef(readback.proposal?.packet ?? {}, packet.packetId, packet.digest)
+    || !isDeepStrictEqual(readback.proposal.profile, request.profile)
     || !isDeepStrictEqual(readback.proposal.action, request.proposedAction)
     || !sameScope(packet.requestedScope, request.requestedScope)) return result('PROPOSAL_MISMATCH');
+  if (!matchesRef(readback.currentRequest ?? {}, request.requestId, request.digest)) {
+    return result('REQUEST_NOT_CURRENT');
+  }
 
   // Schema timestamps are fixed-width UTC milliseconds; validate the
   // independent clock with the same representation before comparing.
@@ -65,6 +69,11 @@ export function checkPacketApproval({ packet, request, decision }, readback) {
   }
   if (decision.response.kind !== 'approve') return result(decision.response.kind);
   if (!sameScope(request.requestedScope, decision.response.approvedScope)) return result('SCOPE_MISMATCH');
+  const authority = readback.approverAuthority;
+  if (!authority || authority.actorId !== decision.actor.id
+    || !matchesRef(authority.request ?? {}, request.requestId, request.digest)) {
+    return result('APPROVER_AUTHORITY_UNVERIFIED');
+  }
   if (now >= decision.response.expiresAt) return result('APPROVAL_EXPIRED');
   const status = readback.approvalStatus;
   if (!status || !matchesRef(status.decision ?? {}, decision.decisionId, decision.digest)) {

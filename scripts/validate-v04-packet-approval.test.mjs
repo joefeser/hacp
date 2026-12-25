@@ -15,8 +15,10 @@ const decisionRef = { id: decision.decisionId, digest: decision.digest };
 const readback = {
   now: '2030-01-01T12:04:00.000Z',
   supportedProfile: request.profile,
-  proposal: { packet: request.packet, action: request.proposedAction },
+  proposal: { packet: request.packet, profile: request.profile, action: request.proposedAction },
+  currentRequest: decision.request,
   humanAct: { actorId: decision.actor.id, authEventRef: decision.actor.authEventRef, decision: decisionRef },
+  approverAuthority: { actorId: decision.actor.id, request: decision.request },
   approvalStatus: { state: 'unused', decision: decisionRef },
 };
 const rejected = (diagnostic) => ({ diagnostic, approvalEligible: false });
@@ -89,4 +91,53 @@ test('73-C10 a decision at the request deadline fails', () => {
   late.digest = approvalDigest('decision', late);
   assert.deepEqual(checkPacketApproval({ ...input, decision: late }, { ...readback, now: late.createdAt }),
     rejected('DECISION_OUTSIDE_REQUEST_WINDOW'));
+});
+
+test('UA-73-02 a supported profile must also be bound to the exact proposal', () => {
+  const other = { ...request, profile: { ...request.profile, id: 'another-supported-profile' } };
+  other.digest = approvalDigest('request', other);
+  assert.deepEqual(checkPacketApproval({ packet, request: other }, {
+    ...readback, supportedProfile: other.profile,
+  }), rejected('PROPOSAL_MISMATCH'));
+});
+
+test('UA-73-04 authenticated approval still requires authority for the exact request', () => {
+  assert.deepEqual(checkPacketApproval(input, {
+    ...readback, approverAuthority: { ...readback.approverAuthority, actorId: 'different-owner' },
+  }), rejected('APPROVER_AUTHORITY_UNVERIFIED'));
+});
+
+test('UA-73-06 request expiry and approval expiry are independently checked', () => {
+  assert.deepEqual(checkPacketApproval(input, { ...readback, now: request.expiresAt }),
+    { diagnostic: 'APPROVAL_ELIGIBLE', approvalEligible: true });
+  assert.deepEqual(checkPacketApproval({ packet, request }, { ...readback, now: request.expiresAt }),
+    rejected('REQUEST_EXPIRED'));
+});
+
+test('UA-73-05 a reissued request qualifies with its own fresh human approval', () => {
+  const fresh = { ...request, requestId: 'synthetic-wave-request-73-reissued' };
+  fresh.digest = approvalDigest('request', fresh);
+  const response = {
+    ...decision,
+    decisionId: 'synthetic-reissued-approval',
+    request: { id: fresh.requestId, digest: fresh.digest },
+    actor: { ...decision.actor, authEventRef: 'synthetic-reissued-auth' },
+  };
+  response.digest = approvalDigest('decision', response);
+  const ref = { id: response.decisionId, digest: response.digest };
+  assert.deepEqual(checkPacketApproval({ packet, request: fresh, decision: response }, {
+    ...readback,
+    currentRequest: response.request,
+    humanAct: { actorId: response.actor.id, authEventRef: response.actor.authEventRef, decision: ref },
+    approverAuthority: { actorId: response.actor.id, request: response.request },
+    approvalStatus: { state: 'unused', decision: ref },
+  }), { diagnostic: 'APPROVAL_ELIGIBLE', approvalEligible: true });
+  assert.deepEqual(checkPacketApproval({ ...input, request: fresh }, readback), rejected('REQUEST_MISMATCH'));
+  assert.deepEqual(checkPacketApproval(input, { ...readback, currentRequest: response.request }),
+    rejected('REQUEST_NOT_CURRENT'));
+});
+
+test('WITS-73-01 no implicit proposal or current request readback', () => {
+  assert.deepEqual(checkPacketApproval(input, { ...readback, proposal: undefined }), rejected('PROPOSAL_MISMATCH'));
+  assert.deepEqual(checkPacketApproval(input, { ...readback, currentRequest: undefined }), rejected('REQUEST_NOT_CURRENT'));
 });

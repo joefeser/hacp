@@ -108,3 +108,31 @@ readback tied to the exact current request, then demonstrate a matching
 approval and a refusal to reuse it after consumption. The current proof did
 not exercise one-use consumption. Malformed presented artifacts are outside
 this exchange.
+
+## One-use evidence to collect
+
+Use the same UA A export and pin the exact HACP packet, profile, scope,
+operation, wave, manifest, request and decision. Verify a separately
+recorded approval act and approver binding. Check currency, validity,
+revocation and lifecycle at the native claim boundary. An earlier
+`APPROVAL_ELIGIBLE` result is not a claim and can no longer be used as
+evidence of current status after another attempt claims the approval.
+
+| Case | Change relative to its closest control | Expected observation |
+| --- | --- | --- |
+| 73-L1 | Remove only lifecycle readback from the eligible snapshot | `APPROVAL_STATUS_UNVERIFIED` |
+| 73-L2 | Read back consumed instead of unused for the same decision | `APPROVAL_CONSUMED` |
+| 73-L3 | Keep the consumed state and decision ID but substitute the digest | `APPROVAL_STATUS_UNVERIFIED` |
+| 73-N8 | Repeat the exact approved attempt after its successful claim | No additional consumption or admission |
+| 73-N9 | Race two distinct attempts using the same current unused approval | Exactly one durable consumption and at most one admission |
+| 73-N10 | Lose the winner's response and retry its idempotency key | Recover the original receipt without a second claim |
+| 73-N11 | Revoke approval or withdraw actor authority after eligibility but before the claim, in separate runs | No consumption or admission |
+| 73-N12 | Replace the exact proposal with B's manifest or substitute `apply_wave`, in separate runs | No consumption or admission |
+
+The first three cases are synthetic verifier regressions in
+`scripts/validate-v04-packet-approval.test.mjs`. The native cases above
+are evidence requirements, not executed tests. Return separately sourced
+before/after readbacks, the durable consumption identity, both contenders'
+results, and separate observations for admission, start, jobs, outbox and
+UA effects. Use a fixed no-effect local target. Keep real execution and
+UA mutations at zero.

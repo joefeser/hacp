@@ -17,7 +17,7 @@
       "algorithm": "sha256",
       "canonicalization": "json-rfc8785-jcs",
       "digestDomain": "io.hacp.packet-approval-request.v0.4-candidate",
-      "value": "c92cc0004af72e9e35409d53e3fb80d4098564f0e34609d6585482e35b0519e9"
+      "value": "c496999264fadff5eb6c0a0f995bb6d22d76c9df9ae4b36ca1c0b303ec3f089d"
     }
   },
   "actor": {
@@ -34,6 +34,6 @@
     "algorithm": "sha256",
     "canonicalization": "json-rfc8785-jcs",
     "digestDomain": "io.hacp.packet-approval-decision.v0.4-candidate",
-    "value": "06cc64eb1ae1f94358efe09108d81240913dccb37ad217d51e2ec67b86ea77a2"
+    "value": "9609e5cdc4be863aeb496db88ad6ed186cf483e5d3c4330e278f80b8ff7f7feb"
   }
 }

@@ -94,11 +94,22 @@ test('73-C10 a decision at the request deadline fails', () => {
 });
 
 test('UA-73-02 a supported profile must also be bound to the exact proposal', () => {
-  const other = { ...request, profile: { ...request.profile, id: 'another-supported-profile' } };
+  const other = { ...request, profile: { ...request.profile, version: 'another-supported-version' } };
   other.digest = approvalDigest('request', other);
   assert.deepEqual(checkPacketApproval({ packet, request: other }, {
     ...readback, supportedProfile: other.profile,
   }), rejected('PROPOSAL_MISMATCH'));
+});
+
+test('a declared, supported profile ID cannot be replaced by agreement in readback', () => {
+  const other = { ...request, profile: { ...request.profile, id: 'another-supported-profile' } };
+  other.digest = approvalDigest('request', other);
+  assert.deepEqual(checkPacketApproval({ packet, request: other }, {
+    ...readback,
+    supportedProfile: other.profile,
+    proposal: { ...readback.proposal, profile: other.profile },
+    currentRequest: { id: other.requestId, digest: other.digest },
+  }), rejected('PROFILE_UNSUPPORTED'));
 });
 
 test('UA-73-04 authenticated approval still requires authority for the exact request', () => {

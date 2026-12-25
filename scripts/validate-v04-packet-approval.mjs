@@ -44,7 +44,8 @@ export function checkPacketApproval({ packet, request, decision }, readback) {
   if (decision && !matchesRef(decision.request, request.requestId, request.digest)) {
     return result('REQUEST_MISMATCH');
   }
-  if (!isDeepStrictEqual(readback?.supportedProfile, request.profile)) return result('PROFILE_UNSUPPORTED');
+  if (!packet.profileRefs.includes(request.profile.id)
+    || !isDeepStrictEqual(readback?.supportedProfile, request.profile)) return result('PROFILE_UNSUPPORTED');
   if (!matchesRef(readback.proposal?.packet ?? {}, packet.packetId, packet.digest)
     || !isDeepStrictEqual(readback.proposal.profile, request.profile)
     || !isDeepStrictEqual(readback.proposal.action, request.proposedAction)

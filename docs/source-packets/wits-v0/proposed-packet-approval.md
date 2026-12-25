@@ -91,6 +91,8 @@ has a separate expiry and an independently observed unused, revoked, or
 consumed state for the exact decision. The synthetic human-act readback
 binds the actor and authentication event to the full decision digest.
 The consumer is responsible for trusted provenance of those observations.
+The packet must declare the requested profile ID in `profileRefs`. The
+trusted proposal readback independently binds its version and action.
 The verifier only returns eligibility. Atomic consumption and start
 remain downstream concerns.
 

@@ -32,3 +32,28 @@ means invalid input files or usage. Keep the readback export independent
 from the response. Confirm the bytes and recompute the hashes before replay.
 This verifier checks the supplied evidence. Proof that the authority owner
 actually produced it belongs to the native experiments.
+
+## UA producer readback
+
+UA generated both native exports at source commit
+`1ba7a3bf8d152c4a058f60d72ddefb202b065956`. The local proof adapter
+defines `ua-review-proposal.v1` for read-only `review_upgrade_plan`.
+It binds the native packet, selected profile, scope, and the wave and
+manifest digest as operation parameters. UA supplies these proposal facts.
+The companion supplies no human decision or admission evidence.
+
+A single trailing newline in B's ownership input changed the manifest
+digest while leaving the plan and packet file bytes equal. The expected
+control was that A/A and B/B would match and A/B and B/A would fail. UA
+observed those outcomes. Substituting an apply operation also failed UA's
+companion comparison. On the HACP side, the ten entries in UA's file
+inventory matched their SHA-256 hashes and the two packet files compared
+equal. UA's checker verified both packet digests and the four proposed
+request properties against the pinned schemas.
+
+The local UA outputs are under `proof/hacp73/{a,b}` in its checkout.
+The SHA-256 of `proof/hacp73/SHA256SUMS` was
+`2d26c08d252c13cebe5f345da9a9e097c503b58e56cf42758ef09764234c2629`.
+Reproduce from UA using `python3 -B proof/hacp73/replay.py` and
+`node proof/hacp73/check.mjs ../hacp`. The UA run reported .NET SDK
+10.0.302, Python 3.14.3, and Node 24.22.1.

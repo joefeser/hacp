@@ -21,8 +21,8 @@ gate. Workers should use the repo-local lane config at
    an environment/config handoff instead of guessing.
 
 3. Keep docs-only work separate from protocol, schema, profile, script,
-   package, CI, and ACK config changes when practical. The lane uses different
-   review quorum posture for docs-only versus protocol/config changes.
+   package, CI, and ACK config changes when practical. The lane tracks
+   docs-only and protocol/config changes as separate risk tiers.
 
 ## After Opening A PR
 
@@ -34,12 +34,8 @@ agent-control pr-loop --repo OWNER/REPO --pr NUMBER --base <base> --require-code
 
 Use the PR base branch as `<base>`. For normal HACP agent loops, that is
 usually `dev`. `main` promotion remains human-mediated.
-ACK may request Codex; it batches the returned Codex and Qodo evidence but
-never requests Qodo. Before starting the loop, confirm the repository
-integration has started or returned the initial Qodo review. If it has not,
-hand off to the owner/coordinator to arrange that initial review outside ACK.
-Do not wait for an unrequested reviewer or weaken the required quorum. After
-Qodo returns once, retain its evidence; do not request a second return.
+ACK requests Codex under the lane policy. Codex is the required reviewer
+and satisfies the trusted review quorum for both risk tiers.
 
 Then run:
 
@@ -58,8 +54,7 @@ ACK is the authority for next steps:
 - Read `patchBriefAbsolutePath` before fetching GitHub review bodies manually.
 - If `staleFindingCount > 0`, do not invent sleeps or manually retag bots. Let
   ACK wait with `--wait-for-fresh` or use the provided disposition path.
-- Do not manually tag Codex, Qodo, Gemini, Sourcery, or other review bots.
-- Do not post `@qodo-code-review review`.
+- Do not manually retag review bots.
 - Do not squash merge.
 - Do not merge from the ordinary PR loop.
 

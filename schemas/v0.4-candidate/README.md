@@ -49,3 +49,14 @@ validates the record against the original attempt input. The emitter uses
 only Python's standard library and a restricted canonical JSON subset.
 The example accepts synthetic refusal facts as inputs. WITS and Who-Decides
 still need to demonstrate exchange from their native attempt records.
+
+To replay an emitted stop against independently exported attempt readback:
+
+```sh
+node scripts/check-v04-stop-exchange.mjs STOP.json ATTEMPT-READBACK.json
+```
+
+The command returns JSON diagnostics and exits with 0 for a valid pair, 1
+for a rejected pair, or 2 for invalid input files or usage. Keep the two
+exports separate and retain their source revision and file hashes with the
+result.

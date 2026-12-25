@@ -133,3 +133,30 @@ packet ID and domain substitutions, and a known-answer digest vector.
 The vector's canonical preimage was independently hashed with `shasum -a 256`.
 R4 remains an open wire-contract question for a presented but unusable
 artifact. The earlier review applies to the pinned pre-fix commit.
+
+## Synthetic wire exchange
+
+The follow-up starts from merged dev `3acfae46882b6809c080e9c5ab306368568b4998`.
+Run `npm run hacp:v04-stop-interworking` (Node 24.22.1 and Python 3.14.4
+in the local run). The first test run failed because the producer's canonical
+subset omitted arrays. Adding ordered arrays allowed it to serialize
+`evidenceRefs` and agree with the consumer's digest calculation.
+The W3 stderr assertion also caught a null-readback type error. Checking
+the readback object before inspecting its fields yields the expected refusal
+diagnostic and zero stdout bytes.
+
+| Case | Trigger and control | Expected and observed |
+| --- | --- | --- |
+| 52-W1 | Explicit absence for the matching attempt | Python emits a missing-authority stop. Node accepts it. |
+| 52-W2 | Explicitly presented decision and supplied stale refusal | Python emits a present-basis stop. Node accepts it. |
+| 52-W3 | W1 with readback unavailable | Python emits zero bytes on stdout. Node rejects a W1 stop against that readback. |
+| 52-W4 | Pair W1 bytes with W2 readback for the same attempt | Node rejects the basis mismatch despite the valid stop digest. |
+| 52-W5 | Re-emit W1 for a different packet revision | Node rejects the packet mismatch against the original readback. |
+| 52-W6 | Re-emit W1 for a different invocation | Node rejects the invocation mismatch against the original readback. |
+
+These cases verify serialization and reference checks. An implementation
+that accepted W3-W6 could record a refusal against a different attempt or
+misstate the authority evidence. The example uses synthetic attempt facts
+and supplies the stale refusal as input. Native readback, actual execution
+evidence and WITS/Who-Decides exchange remain to be demonstrated. The
+unusable-artifact contract remains open.

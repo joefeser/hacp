@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hacp.example/schemas/v0.4-candidate/packet-approval-decision.schema.json",
+  "title": "Proposed HACP v0.4 Packet Approval Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordKind",
+    "schemaVersion",
+    "decisionId",
+    "packet",
+    "request",
+    "actor",
+    "response",
+    "reason",
+    "createdAt",
+    "digest"
+  ],
+  "properties": {
+    "recordKind": {
+      "const": "hacp.v0_4_candidate.packet_approval_decision"
+    },
+    "schemaVersion": {
+      "const": "hacp-0.4-candidate"
+    },
+    "decisionId": {
+      "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier"
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier"
+        },
+        "digest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "canonicalization",
+            "digestDomain",
+            "value"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "sha256"
+            },
+            "canonicalization": {
+              "const": "json-rfc8785-jcs"
+            },
+            "digestDomain": {
+              "const": "io.hacp.task-packet.v0.3-candidate"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier"
+        },
+        "digest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "canonicalization",
+            "digestDomain",
+            "value"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "sha256"
+            },
+            "canonicalization": {
+              "const": "json-rfc8785-jcs"
+            },
+            "digestDomain": {
+              "const": "io.hacp.packet-approval-request.v0.4-candidate"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "authEventRef"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier"
+        },
+        "kind": {
+          "const": "human"
+        },
+        "authEventRef": {
+          "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/reference"
+        }
+      }
+    },
+    "response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "approvedScope",
+            "expiresAt"
+          ],
+          "properties": {
+            "kind": {
+              "const": "approve"
+            },
+            "approvedScope": {
+              "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/stringSet"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "reject"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "defer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "return_for_clarification"
+            }
+          }
+        }
+      ]
+    },
+    "reason": {
+      "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/text"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "canonicalization",
+        "digestDomain",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "canonicalization": {
+          "const": "json-rfc8785-jcs"
+        },
+        "digestDomain": {
+          "const": "io.hacp.packet-approval-decision.v0.4-candidate"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

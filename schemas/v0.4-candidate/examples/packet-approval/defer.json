@@ -1,0 +1,39 @@
+{
+  "recordKind": "hacp.v0_4_candidate.packet_approval_decision",
+  "schemaVersion": "hacp-0.4-candidate",
+  "decisionId": "synthetic-defer",
+  "packet": {
+    "id": "taskpkt_example_continue_review_001",
+    "digest": {
+      "algorithm": "sha256",
+      "canonicalization": "json-rfc8785-jcs",
+      "digestDomain": "io.hacp.task-packet.v0.3-candidate",
+      "value": "c330d201bd02c7176542740377ea5be9f9b0621b3ea67f7e8e520464a10d58a4"
+    }
+  },
+  "request": {
+    "id": "synthetic-wave-request-73",
+    "digest": {
+      "algorithm": "sha256",
+      "canonicalization": "json-rfc8785-jcs",
+      "digestDomain": "io.hacp.packet-approval-request.v0.4-candidate",
+      "value": "c496999264fadff5eb6c0a0f995bb6d22d76c9df9ae4b36ca1c0b303ec3f089d"
+    }
+  },
+  "actor": {
+    "id": "synthetic-owner",
+    "kind": "human",
+    "authEventRef": "synthetic-auth-defer"
+  },
+  "response": {
+    "kind": "defer"
+  },
+  "reason": "Synthetic defer response.",
+  "createdAt": "2030-01-01T12:03:00.000Z",
+  "digest": {
+    "algorithm": "sha256",
+    "canonicalization": "json-rfc8785-jcs",
+    "digestDomain": "io.hacp.packet-approval-decision.v0.4-candidate",
+    "value": "9609e5cdc4be863aeb496db88ad6ed186cf483e5d3c4330e278f80b8ff7f7feb"
+  }
+}

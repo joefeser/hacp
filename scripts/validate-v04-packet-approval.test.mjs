@@ -93,6 +93,35 @@ test('73-C10 a decision at the request deadline fails', () => {
     rejected('DECISION_OUTSIDE_REQUEST_WINDOW'));
 });
 
+test('73-L1 a verified act and authority do not substitute for approval status', () => {
+  const { approvalStatus, ...noStatus } = readback;
+  assert.deepEqual(checkPacketApproval(input, noStatus), rejected('APPROVAL_STATUS_UNVERIFIED'));
+  assert.deepEqual(checkPacketApproval(input, { ...noStatus, approvalStatus }), {
+    diagnostic: 'APPROVAL_ELIGIBLE', approvalEligible: true,
+  });
+});
+
+test('73-L2 a current consumed readback refuses replay of the exact eligible approval', () => {
+  assert.deepEqual(checkPacketApproval(input, readback), {
+    diagnostic: 'APPROVAL_ELIGIBLE', approvalEligible: true,
+  });
+  assert.deepEqual(checkPacketApproval(input, {
+    ...readback, approvalStatus: { ...readback.approvalStatus, state: 'consumed' },
+  }), rejected('APPROVAL_CONSUMED'));
+});
+
+test('73-L3 a consumed status for a different digest is not evidence about this approval', () => {
+  const consumed = { ...readback.approvalStatus, state: 'consumed' };
+  assert.deepEqual(checkPacketApproval(input, { ...readback, approvalStatus: consumed }),
+    rejected('APPROVAL_CONSUMED'));
+  const other = { ...decision, createdAt: '2030-01-01T12:03:01.000Z' };
+  other.digest = approvalDigest('decision', other);
+  assert.notDeepEqual(other.digest, decision.digest);
+  assert.deepEqual(checkPacketApproval(input, {
+    ...readback, approvalStatus: { ...consumed, decision: { ...decisionRef, digest: other.digest } },
+  }), rejected('APPROVAL_STATUS_UNVERIFIED'));
+});
+
 test('UA-73-02 a supported profile must also be bound to the exact proposal', () => {
   const other = { ...request, profile: { ...request.profile, version: 'another-supported-version' } };
   other.digest = approvalDigest('request', other);

@@ -28,3 +28,33 @@ Native runtime evidence establishes the observed start and admission counts.
 An unusable presented artifact remains a separate contract question. This
 experiment covers observed absence and an intact, independently referenced
 decision. The full-release bidirectional gate remains tracked separately.
+
+## Verified local results
+
+| Producer | Source commit | Observed refusal cases | Exact approval control |
+| --- | --- | --- | --- |
+| WITS | `cbea2b4029e996d7d8c48c83317f59602474440b` | Absent approval and presented revoked approval both recorded 0 admissions and 0 start rows. | 1 admission and 1 local start row. |
+| Who-Decides | `27cdba6ec65054260ba7155e84696992ebcf238e` | Absent approval and approval for a different successor both recorded 0 accepted claims and 0 starts. | 1 accepted claim, 1 admitted start and 1 fixed local result. |
+
+Waiting and report acceptance did not create a successor attempt in the
+native controls. Both projects replayed the other's two exact synthetic
+stop/readback pairs with the same pinned HACP verifier. Both directions
+returned empty diagnostics. These receipts show exchange through the shared
+offline verifier. Deployment, external effects, and full-release
+interoperation are separate claims.
+
+| Consumer receipt | SHA-256 |
+| --- | --- |
+| Who-Decides consuming WITS | `8acadf5c8ede1e5c39fbe880fb3215db4f46cfed7ec48a45b46826125c27479d` |
+| WITS consuming Who-Decides | `6c6e9734db148b94597984b3cc1844f5455d71606c619caaa0a2449757b80fd1` |
+
+Use the Who-Decides `docs/contracts/hacp-v04-stop-exchange/fixtures`
+manifest and the WITS run's `verification.json` to verify the source file
+hashes. WITS reproduction instructions are in `docs/hacp/v04-stop-exchange.md`
+at its pinned commit. The two native commits and receipts are local.
+
+The HACP replay verified both producer file lists against their hashes and
+matched 13 outcomes: four accepted pairs and nine rejected readback pairs.
+Rejections cover unavailable evidence, decision-basis contradiction, packet
+substitution, and invocation substitution. The standalone replay command
+also passed command-line smoke checks for exit codes 0, 1, and 2.

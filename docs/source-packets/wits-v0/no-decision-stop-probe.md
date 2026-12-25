@@ -49,7 +49,10 @@ implementation nor the wire encoding for this case.
 
 ## Candidate decision
 
-Two representations remain open.
+The [v0.4 draft](../../../schemas/v0.4-candidate/README.md) implements the
+closed union for review. Both branches currently share the same pre-start
+refusal lifecycle. The distinct-record option remains the alternative if
+producer or consumer evidence shows a meaningful difference.
 
 - A versioned stop record with a closed decision-basis union. The absent
   branch carries no decision identifier. The present branch binds the actual
@@ -85,3 +88,12 @@ Baseline: `038fad8890218466534fc67fdbff0340edb8985f`. Local Node.js
 22 negative cases, and the external bundle checks. The CLI bridge check
 passed for 8 files. The next verification gap is a real producer and
 consumer exchanging a no-decision stop under the agreed candidate encoding.
+
+The v0.4 draft at `4a269c217c8733f616230a2ee106bbd4c2b5748c` passed
+7 shape and reference tests with `npm run hacp:v04-stop-draft`. The
+6 issue probes and 43 existing v0.3 checks also passed. Antigravity CLI
+1.6.4 confirmed Gemini Carbon High at startup. The independent review
+attempt used the patch from the baseline above with SHA-256
+`17014db02fdcd5a6974e5a526f8bdc0bad6af81eb80ac244571705f8b0e13144`.
+It reached its 85-second deadline without a complete review. The CLI
+reported that plan mode had no effect with slash expansion disabled.

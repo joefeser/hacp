@@ -1,5 +1,5 @@
 agentControl:
-  requiredVersion: ">=0.2.0"
+  requiredVersion: ">=0.5.2 <0.6.0"
   channel: stable
   allowPrerelease: false
   requiredCapabilities:
@@ -19,6 +19,7 @@ description: >
   and explicit human promotion decisions.
 
 prLoopPacket:
+  repo: joefeser/hacp
   costProfile: small_team
   policyProfile: default
   reviewFreshnessPolicy:

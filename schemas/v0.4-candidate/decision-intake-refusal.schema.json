@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hacp.example/schemas/v0.4-candidate/decision-intake-refusal.schema.json",
+  "title": "HACP v0.4 Candidate Decision Intake Refusal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordKind", "schemaVersion", "refusalId", "packet",
+    "successorInvocationId", "observation", "successorWorkBegan", "digest"
+  ],
+  "properties": {
+    "recordKind": { "const": "hacp.v0_4_candidate.decision_intake_refusal" },
+    "schemaVersion": { "const": "hacp-0.4-candidate" },
+    "refusalId": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier" },
+    "packet": {
+      "allOf": [
+        { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/digestRef" },
+        { "type": "object", "properties": { "digest": { "type": "object", "properties": { "digestDomain": { "const": "io.hacp.task-packet.v0.3-candidate" } } } } }
+      ]
+    },
+    "successorInvocationId": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier" },
+    "observation": { "$ref": "#/$defs/observation" },
+    "successorWorkBegan": { "const": false },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digestDomain", "value"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "json-rfc8785-jcs" },
+        "digestDomain": { "const": "io.hacp.decision-intake-refusal.v0.4-candidate" },
+        "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceRef", "failureStage"],
+      "properties": {
+        "evidenceRef": { "$ref": "../v0.3-candidate/common-defs.schema.json#/$defs/identifier" },
+        "failureStage": { "enum": ["parse", "schema", "digest"] }
+      }
+    }
+  }
+}

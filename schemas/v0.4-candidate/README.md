@@ -24,10 +24,10 @@ identity is retained as evidence of what was presented. The verifier checks
 shape, digests and consistency with supplied readback. Authenticity of the
 readback and proof of no execution require separate evidence.
 
-Encoding a refusal after an unusable artifact was presented remains an
-open contract question. An absent basis represents observed absence.
-A present basis requires a reference to a schema-valid decision with a
-matching digest.
+[#81](https://github.com/joefeser/hacp/issues/81) tracks how to encode a
+refusal after an unusable decision artifact was presented. An absent basis
+represents observed absence. A present basis requires a reference to a
+schema-valid decision with a matching digest.
 
 The draft uses existing v0.3 task packet and decision references. Readers
 route by schema version and record kind. The stop digest uses SHA-256 over
@@ -47,8 +47,12 @@ exercise the synthetic wire exchange. The Python example emits a stop on
 stdout, including its own digest. The Node consumer parses those bytes and
 validates the record against the original attempt input. The emitter uses
 only Python's standard library and a restricted canonical JSON subset.
-The example accepts synthetic refusal facts as inputs. WITS and Who-Decides
-still need to demonstrate exchange from their native attempt records.
+The Python example accepts synthetic refusal facts as inputs. WITS and
+Who-Decides also emitted absent-basis and present-basis stops from synthetic
+native attempts. Each producer replayed the other's stop and separate
+attempt readback with the same pinned HACP verifier. See the
+[native stop exchange evidence](../../docs/source-packets/wits-v0/native-stop-exchange.md)
+for the candidate scope, source pins and replay results.
 
 To replay an emitted stop against independently exported attempt readback:
 
